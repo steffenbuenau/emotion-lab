@@ -46,7 +46,7 @@ const MOODS = {
 };
 // letters to mouth shapes
 const VIS = { a: "10_aa", e: "11_E", i: "12_I", o: "13_O", u: "14_U", y: "12_I", b: "01_PP", p: "01_PP", m: "01_PP", f: "02_FF", v: "02_FF", t: "04_DD", d: "04_DD", l: "08_nn", n: "08_nn", k: "05_KK", g: "05_KK", c: "05_KK", q: "05_KK", h: "05_KK", s: "07_SS", z: "07_SS", x: "07_SS", j: "06_CH", r: "09_RR", w: "14_U" };
-const OPEN = { "10_aa": .75, "11_E": .55, "12_I": .5, "13_O": .75, "14_U": .7, "01_PP": .85 };
+const OPEN = { "10_aa": .5, "11_E": .42, "12_I": .4, "13_O": .55, "14_U": .58, "01_PP": .8 };
 
 export class Actor {
   static async load(id, { phone = false } = {}) {
@@ -217,7 +217,7 @@ export class Actor {
     // lips
     let cur = null; const s = this.speech;
     if (s) { s.t += dt; while (s.i < s.seq.length - 1 && s.seq[s.i + 1][0] <= s.t) s.i++; cur = s.seq[s.i]?.[1]; if (s.t > s.end) this.hush(); }
-    for (const v of new Set(Object.values(VIS))) { const g = v === cur ? (OPEN[v] || .5) : 0; const x = this.mouth[v] = damp(this.mouth[v] || 0, g, g ? 24 : 15, dt); if (x > .001 || this.mouthOn) this.setMorph("AA_VI_" + v, x); }
+    for (const v of new Set(Object.values(VIS))) { const g = v === cur ? (OPEN[v] || .4) : 0; const x = this.mouth[v] = damp(this.mouth[v] || 0, g, g ? 24 : 15, dt); if (x > .001 || this.mouthOn) this.setMorph("AA_VI_" + v, x); }
     this.mouthOn = !!s;
   }
   dispose() { this.mixer.stopAllAction(); this.model.traverse(o => { if (o.isMesh) { o.material.dispose(); o.skeleton?.dispose(); } }); this.root.removeFromParent(); }
