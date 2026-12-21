@@ -10,6 +10,24 @@ There are three missions, one per exam question, each with three short scenes. S
 
 The readings themselves are not included. Characters are illustrations, and their lines paraphrase the readings. Words in quotation marks are quoted with page numbers.
 
+## The 3D version
+
+`walk/` holds a walkable 3D version of the same nine scenes, made for phones first: https://steffenbuenau.github.io/emotion-lab/walk/
+
+Students tap the ground, use a thumb joystick, W A S D, or the "Walk there for me" button. It reads the same `content.js`, `story.js` and `scenes.js`, and shares progress with the drawn version, so teaching content only has to be edited once.
+
+- `walk/js/ui.js`: start page, conversations, questions, notes
+- `walk/js/world.js`: walking, camera, controls, lighting
+- `walk/js/places.js`: the nine places and where people stand (`stops`, by index of the beat in `story.js`)
+- `walk/js/actor.js`: how people move, look, blink, nod and speak
+- `walk/js/kit.js`: walls, furniture, light
+- `walk/chars`, `walk/anims`: figures and motion capture from the Microsoft Rocketbox library (MIT, see `walk/chars/LICENSE-ROCKETBOX.md`), changed and compressed; `.m.glb` files are the smaller phone versions
+- `walk/lib`: three.js and N8AO, bundled
+
+The figures are stock characters, not likenesses. If beats are added to or removed from a scene in `story.js`, check the `from` numbers of its stops in `places.js`.
+
+To try it locally, serve the folder (for example `python3 -m http.server`); opening the file directly won't work.
+
 ## Files
 
 - `index.html`: engine and styles

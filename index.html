@@ -231,6 +231,7 @@ function Home() {
   $app.append(h(`<div class="hero">${sceneSVG({ bg: "lab", title: "Emotion Lab", cast: [["nussbaum", 95], ["adversary", 205], ["prinz", 315]] }, 1.15)}<div class="tx"><h1>Emotion Lab</h1><p style="margin:0;max-width:30em">Meet Nussbaum, Prinz and their rivals. Let them question you until you can explain their ideas in your own words.</p></div></div>`));
   if (nu) { const sc = STORY[nu[0]][nu[1]]; const b = h(`<button class="btn wide accent" style="margin-top:12px">${started ? "Continue" : "Start"}: ${esc(sc.title)} →</button>`); b.onclick = () => go(sid(...nu)); $app.append(b); }
   else $app.append(h(`<div class="card" style="text-align:center"><div style="font-size:40px">🎓</div><h3>All nine scenes done</h3><p class="mute small">The day before the exam: rewrite one answer from memory, and copy your margin notes into your printed text.</p></div>`));
+  $app.append(h(`<a class="btn wide ghost" style="margin-top:8px;text-decoration:none" href="walk/">🚶 Walk through it in 3D</a>`));
   $app.append(h(`<p class="mute small" style="margin-top:14px">In the exam you answer <b style="color:var(--txt)">one</b> of three questions, on paper, in your own words. Each mission below prepares one question in about 15 minutes. Try all three, then go deep on your favourite.</p>`));
   MISSIONS.forEach((m, i) => {
     $app.append(h(`<div class="mhead"><div class="num" style="color:${m.color}">${i + 1}</div><div><h2>${esc(TITLES[m.id])}</h2></div></div>`));
