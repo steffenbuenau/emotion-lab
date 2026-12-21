@@ -1,5 +1,5 @@
 // Everything on top of the world: start page, conversation sheet, questions, notes and the exam kit.
-// The teaching content comes from ../content.js, ../story.js and ../scenes.js, the same files the 2D version uses,
+// The teaching content comes from content.js, story.js and scenes.js, the same files the drawn version uses,
 // and progress is stored under the same key, so students can switch between the two.
 import { World } from "./world.js";
 
@@ -120,7 +120,7 @@ function Home() {
    ["review", "🔁", "Second chances", missN ? `${missN} question${missN > 1 ? "s" : ""} to retry` : "Nothing to retry"], ["words", "📖", "Word bank", "Hard words in plain English"],
    ["questions", "💬", "Questions for class", `${S.questions.length} saved`], ["rules", "📋", "Exam rules", "What Ariane expects"]].forEach(([r, ic, t, s]) => { const b = h(`<button class="tool"><span class="ic">${ic}</span>${t}<small>${s}</small></button>`); b.onclick = () => go(r); tools.append(b); });
   $app.append(tools);
-  $app.append(h(`<p style="margin:18px 0 0"><a class="flat" href="../">Prefer the drawn version? It has the same scenes and shares your progress.</a></p>`));
+  $app.append(h(`<p style="margin:18px 0 0"><a class="flat" href="drawn/">Prefer the drawn version? It has the same scenes and shares your progress.</a></p>`));
   $app.append(h(`<p class="refs">Progress stays on this device. Nothing is uploaded. The people here are stock 3D figures, not portraits or likenesses: their lines paraphrase the course readings, and words in quotation marks are quoted from them, with page numbers of the printed texts. Voices are computer voices. Figures and motion capture: Microsoft Rocketbox (MIT licence). 3D engine: three.js (MIT licence).</p>`));
 }
 
@@ -130,7 +130,7 @@ $("voice").onclick = () => { O.voice = !O.voice; saveO(); voiceBtn(); if (O.voic
 
 function Play(mid, si) {
   const m = M(mid), sc = STORY[mid][si], key = sid(mid, si); if (si > 0 && !sceneDone(mid, si - 1)) return go("");
-  let w; try { w = getWorld(); } catch (e) { console.error(e); $app.innerHTML = ""; $("page").classList.add("open"); $app.append(h(`<div class="card" style="margin-top:40px"><h3>This device can't show the 3D world</h3><p>The drawn version has the same scenes, questions and notes.</p><a class="btn wide accent" href="../#${key}">Open the drawn version</a></div>`)); return; }
+  let w; try { w = getWorld(); } catch (e) { console.error(e); $app.innerHTML = ""; $("page").classList.add("open"); $app.append(h(`<div class="card" style="margin-top:40px"><h3>This device can't show the 3D world</h3><p>The drawn version has the same scenes, questions and notes.</p><a class="btn wide accent" href="drawn/#${key}">Open the drawn version</a></div>`)); return; }
   const queue = sc.beats.map((_, i) => i), retry = new Set(); let qi = Math.min(S.pos[key] || 0, sc.beats.length - 1), alive = true, last = null, keys = null, started = false, goTimer = 0;
   const segs = $("segs"), body = sbody, dock = sdock; $("ttl").innerHTML = `<b>${esc(sc.title)}</b><small>Mission ${MISSIONS.indexOf(m) + 1} · ${esc(sc.goal)}</small>`; $("nn").textContent = noteCount(); $("hud").classList.add("open"); segs.innerHTML = ""; openSheet(false); $("go").classList.remove("open");
   scene = { key, stop() { alive = false; clearTimeout(goTimer); quiet(); w.close(); openSheet(false); $("hud").classList.remove("open"); $("go").classList.remove("open"); $("load").classList.remove("open"); $("tag").style.opacity = 0; }, back() { keyHandler = keys; $("nn").textContent = noteCount(); }, again() { if (last && w.mode === "talk") utter(...last); } };
