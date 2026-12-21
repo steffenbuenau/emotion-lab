@@ -72,13 +72,13 @@ export class World {
   // ---- opening a place
   async open(name, castIds, avatar, beat = 0, progress = () => {}) {
     this.close(); const token = this.token = {}; this.name = name; let done = 0; const opt = { phone: this.phone };
-    const steps = castIds.length + 3, tick = p => p.then(v => { progress(++done / steps); return v; });
+    const steps = castIds.length + 5, tick = p => p.then(v => { progress(++done / steps); return v; });
     const people = Promise.all([avatar, ...castIds].map(id => tick(id === "adversary" ? Promise.resolve(new Wind()) : Actor.load(id, opt))));
-    const [, actors] = await Promise.all([tick(preload(TEX[name])), people, tick(this.post())]); if (token !== this.token) return false;
+    const env = fetch(`env/${name}.bin`).then(x => { if (!x.ok) throw new Error("light " + x.status); return x.arrayBuffer(); }); const [, actors, , light] = await Promise.all([tick(preload(TEX[name])), people, tick(this.post()), tick(env)]); if (token !== this.token) return false;
     const k = this.kit = new Kit(opt), p = this.place = PLACES[name](k); k.finish(); this.scene.add(k.group); this.nav = new Nav(p, k);
     this.hemi = new T.HemisphereLight(p.hemi[0], p.hemi[1], p.hemi[2]); this.scene.add(this.hemi); this.scene.background = new T.Color(p.back ?? 0x889099); this.scene.fog = p.fog ? new T.Fog(...p.fog) : null; this.r.toneMappingExposure = p.exposure;
-    // the finished room lights the people in it: capture it once as an environment
-    const [x0, z0, x1, z1] = p.room, rt = new T.WebGLCubeRenderTarget(128, { type: T.HalfFloatType }), cc = new T.CubeCamera(.1, 200, rt); cc.position.set((x0 + x1) / 2, 1.7, (z0 + z1) / 2); this.ring.visible = this.dot.visible = false; this.scene.environment = null; cc.update(this.r, this.scene); const pm = new T.PMREMGenerator(this.r); this.env = pm.fromCubemap(rt.texture); pm.dispose(); rt.dispose(); this.ring.visible = this.dot.visible = true;
+    // the light of the finished room, captured beforehand (env/*.bin: 128x64 half floats), falls on the people in it
+    const pm = new T.PMREMGenerator(this.r), sky = new T.DataTexture(new Uint16Array(light), 128, 64, T.RGBAFormat, T.HalfFloatType, T.EquirectangularReflectionMapping, T.RepeatWrapping, T.ClampToEdgeWrapping, T.LinearFilter, T.LinearFilter); sky.needsUpdate = true; this.env = pm.fromEquirectangular(sky); pm.dispose(); sky.dispose();
     this.scene.environment = this.env.texture; this.scene.environmentIntensity = p.env;
     this.me = actors[0]; this.scene.add(this.me.root); castIds.forEach((id, i) => { this.cast[id] = actors[i + 1]; this.scene.add(actors[i + 1].root); if (actors[i + 1].uni) actors[i + 1].uni.px.value = this.r.getPixelRatio() * this.H / 390; });
     this.stop = this.stopOf(beat); const st = p.stops[this.stop], sp = this.stop ? p.stops[this.stop - 1].you : p.spawn; this.me.place(sp[0], sp[1], sp[2] ?? Math.atan2(st.you[0] - sp[0], st.you[1] - sp[1]));
@@ -87,8 +87,10 @@ export class World {
     this.orbit.yaw = this.me.yaw; this.orbit.pitch = .16; this.mode = "walk"; this.speaker = null; this.goal = null; this.ambient(token, avatar); if (p.hologram) this.hologram(token, p.hologram);
     // opening shot: glide in from across the room
     this.shot = { from: null, u: 1, dur: 1 }; this.camera(0, true);
-    if (!this.reduced) { const c = p.cam, a = V(clamp(this.me.position.x + (this.me.position.x > (x0 + x1) / 2 ? -3.4 : 3.4), c[0], c[2]), Math.min(c[4] - .3, 2.7), clamp(this.me.position.z - 1.5, c[1], c[3])); this.shot = { from: { p: a, t: V(st.you[0], 1.2, st.you[1]).lerp(this.me.position.clone().setY(1.3), .25), f: this.fov * 1.12 }, u: 0, dur: 2.8 }; }
-    this.r.compile(this.scene, this.cam); progress(1); return true;
+    if (!this.reduced) { const c = p.cam, a = V(clamp(this.me.position.x + (this.me.position.x > (p.room[0] + p.room[2]) / 2 ? -3.4 : 3.4), c[0], c[2]), Math.min(c[4] - .3, 2.7), clamp(this.me.position.z - 1.5, c[1], c[3])); this.shot = { from: { p: a, t: V(st.you[0], 1.2, st.you[1]).lerp(this.me.position.clone().setY(1.3), .25), f: this.fov * 1.12 }, u: 0, dur: 2.8 }; }
+    // build the shaders in the background while the title picture is up, for the target they will draw to
+    this.r.setRenderTarget(this.composer ? this.composer.readBuffer : null); const ready = this.r.compileAsync(this.scene, this.cam); this.r.setRenderTarget(null); await ready; if (token !== this.token) return false; progress(++done / steps);
+    this.update(0); this.draw(); await new Promise(f => setTimeout(f, 60)); if (token !== this.token) return false; progress(1); return true;
   }
   close() {
     this.token = null; for (const a of [this.me, ...Object.values(this.cast), ...this.extras.map(e => e.a)]) a?.dispose(); this.me = null; this.cast = {}; this.extras = []; this.kit?.dispose(); this.kit = null; this.hemi?.removeFromParent(); this.env?.dispose(); this.env = null; this.scene.environment = null; this.goal = null; this.speaker = null; this.queue = [];
